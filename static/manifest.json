@@ -1,0 +1,9 @@
+{
+  "name": "Floral Boutique",
+  "short_name": "Florist",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#db2777",
+  "description": "Manage florist orders and customer balances."
+}

@@ -35,8 +35,8 @@ def index():
 @app.route('/order', methods=['POST'])
 def order():
     name = request.form.get('name')
-    items = request.form.get('items')
-    total = request.form.get('total')
+    items = request.form.get('screenshot')
+    total = request.form.get('amount paid')
     conn = get_db_connection()
     conn.execute('INSERT INTO orders (customer_name, items, total_price) VALUES (?, ?, ?)',
                  (name, items, total))

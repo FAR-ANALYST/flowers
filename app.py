@@ -6,17 +6,12 @@ from flask import Flask, render_template, request, redirect, url_for, make_respo
 
 app = Flask(__name__)
 
-# --- SECURITY CONFIGURATION ---
+# --- SECURITY ---
 def check_auth(username, password):
-    """Check if a username/password combination is valid."""
     return username == 'FAROUK' and password == 'FAROUK2020'
 
 def authenticate():
-    """Sends a 401 response that enables basic auth"""
-    return Response(
-    'Access Denied: Please provide correct credentials.\n'
-    'If you forgot them, contact the developer.', 401,
-    {'WWW-Authenticate': 'Basic realm="Login Required"'})
+    return Response('Login Required', 401, {'WWW-Authenticate': 'Basic realm="Login Required"'})
 
 def requires_auth(f):
     @wraps(f)
@@ -27,7 +22,7 @@ def requires_auth(f):
         return f(*args, **kwargs)
     return decorated
 
-# --- DATABASE LOGIC ---
+# --- DATABASE ---
 def get_db_connection():
     conn = sqlite3.connect('database.db')
     conn.row_factory = sqlite3.Row
@@ -42,8 +37,10 @@ def init_db():
             phone_number TEXT NOT NULL,
             bouquet_type TEXT NOT NULL,
             custom_note TEXT,
-            payment_proof TEXT NOT NULL,
-            total_price TEXT NOT NULL,
+            total_price INTEGER,
+            amount_paid INTEGER,
+            balance INTEGER,
+            payment_method TEXT,
             status TEXT DEFAULT 'Order Received',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
@@ -52,8 +49,6 @@ def init_db():
     conn.close()
 
 init_db()
-
-# --- ROUTES ---
 
 @app.route('/')
 def index():
@@ -65,21 +60,32 @@ def order():
     phone = request.form.get('phone_number')
     bouquet = request.form.get('bouquet_type')
     note = request.form.get('custom_note')
-    proof = request.form.get('payment_proof')
-    price = request.form.get('total_price')
+    method = request.form.get('payment_method')
     
+    # Financials
+    total = int(request.form.get('total_price', 0))
+    paid = int(request.form.get('amount_paid', 0))
+    balance = total - paid
+
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('''INSERT INTO orders 
-            (customer_name, phone_number, bouquet_type, custom_note, payment_proof, total_price) 
-            VALUES (?, ?, ?, ?, ?, ?)''', (name, phone, bouquet, note, proof, price))
+            (customer_name, phone_number, bouquet_type, custom_note, total_price, amount_paid, balance, payment_method) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)''', (name, phone, bouquet, note, total, paid, balance, method))
         order_id = cursor.lastrowid
         conn.commit()
         conn.close()
-        return render_template('index.html', tracking_id=order_id)
+        
+        # Pass data back to show the "Auto-generated Receipt"
+        return render_template('index.html', 
+                             receipt=True, 
+                             order_id=order_id, 
+                             paid=paid, 
+                             balance=balance, 
+                             bouquet=bouquet)
     except Exception as e:
-        return f"Database Error: {e}"
+        return f"Error: {e}"
 
 @app.route('/track')
 def track():
@@ -90,7 +96,7 @@ def track():
     return render_template('index.html', track_order=order, searched_id=order_id)
 
 @app.route('/admin')
-@requires_auth # PASSWORD PROTECTED
+@requires_auth
 def admin():
     conn = get_db_connection()
     orders = conn.execute('SELECT * FROM orders ORDER BY id DESC').fetchall()
@@ -98,36 +104,15 @@ def admin():
     return render_template('admin.html', orders=orders)
 
 @app.route('/update_status/<int:order_id>/<string:status>', methods=['POST'])
-@requires_auth # PASSWORD PROTECTED
+@requires_auth
 def update_status(order_id, status):
-    status_map = {
-        'working': 'Order being worked on',
-        'delivering': 'Delivery in progress',
-        'done': 'Delivered ✅'
-    }
+    status_map = {'working': 'Working on it', 'delivering': 'On the way', 'done': 'Delivered ✅'}
     new_status = status_map.get(status, 'Order Received')
     conn = get_db_connection()
     conn.execute('UPDATE orders SET status = ? WHERE id = ?', (new_status, order_id))
     conn.commit()
     conn.close()
     return redirect(url_for('admin'))
-
-@app.route('/export_orders')
-@requires_auth # PASSWORD PROTECTED
-def export_orders():
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT id, customer_name, phone_number, bouquet_type, payment_proof, total_price, status, created_at FROM orders")
-    rows = cursor.fetchall()
-    conn.close()
-    si = StringIO()
-    cw = csv.writer(si)
-    cw.writerow(['ID', 'Customer', 'Phone', 'Bouquet', 'Payment ID', 'Price', 'Status', 'Date'])
-    cw.writerows(rows)
-    output = make_response(si.getvalue())
-    output.headers["Content-Disposition"] = "attachment; filename=florist_orders.csv"
-    output.headers["Content-type"] = "text/csv"
-    return output
 
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=10000)

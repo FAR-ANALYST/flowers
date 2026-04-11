@@ -31,7 +31,9 @@ def order():
 @app.route('/admin')
 def admin():
     conn = get_db_connection()
-    orders = conn.execute('SELECT * FROM orders ORDER BY id DESC').fetchall()
+    # If the error persists, try removing 'ORDER BY id DESC' 
+    # just to see if the page loads.
+    orders = conn.execute('SELECT * FROM orders').fetchall()
     conn.close()
     return render_template('admin.html', orders=orders)
 

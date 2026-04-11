@@ -12,13 +12,14 @@ def get_db_connection():
 
 def init_db():
     conn = get_db_connection()
-    # Added bouquet_type, custom_note, and status columns
     conn.execute('''
         CREATE TABLE IF NOT EXISTS orders (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             customer_name TEXT NOT NULL,
+            phone_number TEXT NOT NULL,
             bouquet_type TEXT NOT NULL,
             custom_note TEXT,
+            payment_proof TEXT NOT NULL,
             total_price TEXT NOT NULL,
             status TEXT DEFAULT 'Order Received',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -27,6 +28,7 @@ def init_db():
     conn.commit()
     conn.close()
 
+# Initialize database on start
 init_db()
 
 @app.route('/')
@@ -36,24 +38,25 @@ def index():
 @app.route('/order', methods=['POST'])
 def order():
     name = request.form.get('customer_name')
+    phone = request.form.get('phone_number')
     bouquet = request.form.get('bouquet_type')
     note = request.form.get('custom_note')
+    proof = request.form.get('payment_proof')
     price = request.form.get('total_price')
     
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
-        cursor.execute('INSERT INTO orders (customer_name, bouquet_type, custom_note, total_price) VALUES (?, ?, ?, ?)',
-                     (name, bouquet, note, price))
-        order_id = cursor.lastrowid # Get the tracking ID
+        cursor.execute('''INSERT INTO orders 
+            (customer_name, phone_number, bouquet_type, custom_note, payment_proof, total_price) 
+            VALUES (?, ?, ?, ?, ?, ?)''', (name, phone, bouquet, note, proof, price))
+        order_id = cursor.lastrowid
         conn.commit()
         conn.close()
-        # Send the tracking ID back to the customer
         return render_template('index.html', tracking_id=order_id)
     except Exception as e:
         return f"Database Error: {e}"
 
-# NEW: Customer Tracking Route
 @app.route('/track')
 def track():
     order_id = request.args.get('order_id')
@@ -69,10 +72,14 @@ def admin():
     conn.close()
     return render_template('admin.html', orders=orders)
 
-# NEW: Admin Update Status Route
-@app.route('/update_status/<int:order_id>', methods=['POST'])
-def update_status(order_id):
-    new_status = request.form.get('status')
+@app.route('/update_status/<int:order_id>/<string:status>', methods=['POST'])
+def update_status(order_id, status):
+    status_map = {
+        'working': 'Order being worked on',
+        'delivering': 'Delivery in progress',
+        'done': 'Delivered ✅'
+    }
+    new_status = status_map.get(status, 'Order Received')
     conn = get_db_connection()
     conn.execute('UPDATE orders SET status = ? WHERE id = ?', (new_status, order_id))
     conn.commit()
@@ -83,15 +90,13 @@ def update_status(order_id):
 def export_orders():
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT id, customer_name, bouquet_type, custom_note, total_price, status, created_at FROM orders")
+    cursor.execute("SELECT id, customer_name, phone_number, bouquet_type, payment_proof, total_price, status, created_at FROM orders")
     rows = cursor.fetchall()
     conn.close()
-    
     si = StringIO()
     cw = csv.writer(si)
-    cw.writerow(['Tracking ID', 'Customer', 'Bouquet Type', 'Custom Note', 'Total Price', 'Status', 'Date'])
+    cw.writerow(['ID', 'Customer', 'Phone', 'Bouquet', 'Payment ID', 'Price', 'Status', 'Date'])
     cw.writerows(rows)
-    
     output = make_response(si.getvalue())
     output.headers["Content-Disposition"] = "attachment; filename=florist_orders.csv"
     output.headers["Content-type"] = "text/csv"

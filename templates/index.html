@@ -6,82 +6,115 @@
     <title>Farouk's Florist | Order & Track</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gradient-to-br from-pink-50 to-purple-100 min-h-screen font-sans p-4 md:p-10">
-    <div class="max-w-2xl mx-auto space-y-8">
+<body class="bg-gray-50 min-h-screen font-sans">
+    <div class="max-w-5xl mx-auto p-4 py-10">
         
-        <div class="text-center">
-            <h1 class="text-4xl font-extrabold text-pink-600 drop-shadow-sm">Farouk's Florist</h1>
-            <p class="text-gray-600 mt-2">Beautiful blooms, delivered with care.</p>
-        </div>
+        <header class="text-center mb-10">
+            <h1 class="text-5xl font-black text-pink-600 italic tracking-tighter">Farouk's Florist</h1>
+            <p class="text-gray-500 mt-2 font-medium uppercase tracking-widest text-xs">Premium Blooms • Kampala, Uganda</p>
+        </header>
 
         {% if tracking_id %}
-        <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-6 rounded shadow-md text-center text-lg">
-            🎉 <strong>Order Successful!</strong><br>
-            Your Tracking ID is: <span class="text-2xl font-black">#{{ tracking_id }}</span><br>
-            <span class="text-sm">Save this number to track your delivery status below.</span>
+        <div class="bg-green-600 text-white p-6 rounded-2xl shadow-lg mb-8 text-center animate-pulse">
+            <p class="text-lg">Order Received! Your Tracking ID is:</p>
+            <h2 class="text-5xl font-black">#{{ tracking_id }}</h2>
+            <p class="text-xs mt-2 opacity-80 underline">Save this ID to track your delivery below</p>
         </div>
         {% elif searched_id %}
             {% if track_order %}
-            <div class="bg-blue-50 border border-blue-200 p-6 rounded shadow-md text-center">
-                <h2 class="text-xl font-bold text-blue-800">Status for Order #{{ searched_id }}</h2>
-                <p class="text-lg mt-2">Current Status: <span class="bg-blue-600 text-white px-3 py-1 rounded-full font-semibold">{{ track_order['status'] }}</span></p>
-                <p class="text-sm text-gray-500 mt-2">Ordered by: {{ track_order['customer_name'] }}</p>
-            </div>
-            {% else %}
-            <div class="bg-red-100 border border-red-400 text-red-700 p-4 rounded text-center">
-                Could not find Order #{{ searched_id }}. Please check the number and try again.
+            <div class="bg-white border-4 border-blue-500 p-6 rounded-2xl shadow-md mb-8 text-center">
+                <h2 class="text-xl font-bold text-blue-900">Order #{{ searched_id }} Status</h2>
+                <div class="mt-4 inline-block bg-blue-600 text-white px-8 py-3 rounded-full font-black uppercase text-sm">
+                    {{ track_order['status'] }}
+                </div>
             </div>
             {% endif %}
         {% endif %}
 
-        <div class="grid md:grid-cols-2 gap-8">
+        <div class="grid lg:grid-cols-3 gap-8">
             
-            <div class="bg-white rounded-2xl shadow-xl p-6 border border-pink-100">
-                <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">Place a New Order</h2>
-                <form action="/order" method="POST" class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">Full Name</label>
-                        <input type="text" name="customer_name" required class="w-full px-3 py-2 rounded border focus:ring-2 focus:ring-pink-400 outline-none">
+            <div class="lg:col-span-2 space-y-8">
+                
+                <section>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Choose Your Bouquet</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-white rounded-xl shadow-sm border p-3">
+                            <img src="https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?auto=format&fit=crop&w=400" class="h-48 w-full object-cover rounded-lg">
+                            <div class="flex justify-between items-center mt-3">
+                                <h3 class="font-bold">Classic Red Roses</h3>
+                                <span class="text-pink-600 font-black">50k</span>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm border p-3">
+                            <img src="https://images.unsplash.com/photo-1597848212624-a19eb35e2651?auto=format&fit=crop&w=400" class="h-48 w-full object-cover rounded-lg">
+                            <div class="flex justify-between items-center mt-3">
+                                <h3 class="font-bold">Sunshine Sunflowers</h3>
+                                <span class="text-pink-600 font-black">45k</span>
+                            </div>
+                        </div>
                     </div>
+                </section>
 
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">Select Bouquet</label>
-                        <select name="bouquet_type" required class="w-full px-3 py-2 rounded border focus:ring-2 focus:ring-pink-400 outline-none bg-white">
-                            <option value="" disabled selected>-- Choose an option --</option>
-                            <option value="Red Roses (UGX 50,000)">Classic Red Roses - UGX 50,000</option>
-                            <option value="Sunflowers (UGX 45,000)">Sunshine Sunflowers - UGX 45,000</option>
-                            <option value="Mixed Lilies (UGX 70,000)">Mixed Lilies - UGX 70,000</option>
-                            <option value="Custom Bouquet">Custom Bouquet (Specify Below)</option>
-                        </select>
-                    </div>
+                <div class="bg-white rounded-3xl shadow-2xl p-8 border border-pink-100">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Delivery Details</h2>
+                    <form action="/order" method="POST" class="space-y-5">
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="text-xs font-bold uppercase text-gray-400">Full Name</label>
+                                <input type="text" name="customer_name" required class="w-full border-b-2 border-gray-100 py-3 focus:border-pink-500 outline-none transition">
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold uppercase text-gray-400">Contact Number</label>
+                                <input type="tel" name="phone_number" required placeholder="07... / 04..." class="w-full border-b-2 border-gray-100 py-3 focus:border-pink-500 outline-none transition">
+                            </div>
+                        </div>
 
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">Customization Note (Optional)</label>
-                        <textarea name="custom_note" rows="2" placeholder="e.g., Please add a 'Happy Birthday' card, or specific colors..." class="w-full px-3 py-2 rounded border focus:ring-2 focus:ring-pink-400 outline-none"></textarea>
-                    </div>
+                        <div>
+                            <label class="text-xs font-bold uppercase text-gray-400">Select Bouquet Type</label>
+                            <select name="bouquet_type" required class="w-full border-b-2 border-gray-100 py-3 bg-white outline-none">
+                                <option value="Red Roses (50,000)">Classic Red Roses - UGX 50,000</option>
+                                <option value="Sunflowers (45,000)">Sunflowers - UGX 45,000</option>
+                                <option value="Custom Bouquet">Customized Selection</option>
+                            </select>
+                        </div>
 
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">Total Amount Paid (UGX)</label>
-                        <input type="number" name="total_price" required class="w-full px-3 py-2 rounded border focus:ring-2 focus:ring-pink-400 outline-none">
-                    </div>
+                        <div>
+                            <label class="text-xs font-bold uppercase text-gray-400">Customization / Note to Florist</label>
+                            <textarea name="custom_note" rows="2" placeholder="e.g. Add a birthday card saying 'Happy Birthday Mom'..." class="w-full border rounded-xl p-3 mt-2 text-sm focus:ring-2 focus:ring-pink-200 outline-none"></textarea>
+                        </div>
 
-                    <button type="submit" class="w-full bg-pink-600 text-white font-bold py-3 rounded hover:bg-pink-700 transition">
-                        Confirm & Send Order
-                    </button>
-                </form>
+                        <div class="bg-pink-50 rounded-2xl p-5 border border-pink-200">
+                            <h4 class="font-bold text-pink-700 text-sm mb-3">Payment & Inquiries</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm mb-4">
+                                <div class="bg-white p-3 rounded-lg border">
+                                    <span class="block text-[10px] font-bold text-yellow-600">MTN MOMO</span>
+                                    <span class="font-black">+256 789268324</span>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border">
+                                    <span class="block text-[10px] font-bold text-red-600">AIRTEL MONEY</span>
+                                    <span class="font-black">+256 757307541</span>
+                                </div>
+                            </div>
+                            <label class="text-xs font-bold uppercase text-pink-400">Transaction ID / Proof</label>
+                            <input type="text" name="payment_proof" required placeholder="Enter MoMo Ref or Transaction ID" class="w-full border-b border-pink-300 bg-transparent py-2 outline-none font-bold text-pink-900">
+                        </div>
+
+                        <input type="hidden" name="total_price" value="50000">
+                        <button type="submit" class="w-full bg-pink-600 text-white font-black py-5 rounded-2xl shadow-xl hover:bg-pink-700 hover:scale-[1.01] transition-all tracking-widest uppercase">Confirm & Send Order</button>
+                    </form>
+                </div>
             </div>
 
-            <div class="bg-white rounded-2xl shadow-xl p-6 border border-pink-100 h-fit">
-                <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">Track Your Order</h2>
-                <form action="/track" method="GET" class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Enter your Tracking ID (e.g., 12)</label>
-                        <input type="number" name="order_id" required class="w-full px-3 py-2 rounded border focus:ring-2 focus:ring-blue-400 outline-none">
-                    </div>
-                    <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 rounded hover:bg-blue-700 transition">
-                        Check Status
-                    </button>
-                </form>
+            <div class="space-y-6">
+                <div class="bg-gray-900 rounded-3xl p-8 text-white shadow-2xl">
+                    <h3 class="text-xl font-bold mb-2">Track Order</h3>
+                    <p class="text-gray-400 text-xs mb-6">Enter your ID to check progress</p>
+                    <form action="/track" method="GET" class="space-y-4">
+                        <input type="number" name="order_id" placeholder="Tracking ID (e.g. 15)" class="w-full bg-gray-800 border-none rounded-xl p-4 text-white focus:ring-2 focus:ring-pink-500 outline-none">
+                        <button class="w-full bg-white text-gray-900 font-black py-4 rounded-xl hover:bg-pink-100 transition">CHECK STATUS</button>
+                    </form>
+                </div>
             </div>
 
         </div>

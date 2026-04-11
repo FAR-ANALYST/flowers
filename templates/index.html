@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Farouk's Florist | Kampala</title>
+    <title>Farouk's Florist | Cloud Shop</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         .selected-card { border: 4px solid #db2777 !important; background-color: #fdf2f8; transform: scale(1.02); }
@@ -14,20 +14,21 @@
     {% if receipt %}
     <div class="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4">
         <div class="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl border-t-8 border-pink-600">
-            <div class="bg-yellow-100 text-yellow-800 text-[10px] font-black py-2 px-4 rounded-full mb-6 text-center animate-pulse">
-                📸 SCREENSHOT THIS FOR THE DELIVERY RIDER
+            <div class="bg-yellow-100 text-yellow-800 text-[10px] font-black py-2 px-4 rounded-full mb-6 text-center animate-pulse uppercase">
+                📸 Screenshot for delivery
             </div>
             <div class="text-center mb-6">
-                <h2 class="text-2xl font-black text-gray-800">Order Confirmed</h2>
-                <p class="text-gray-400 text-[10px] uppercase font-bold tracking-widest">Receipt #00{{ order_id }}</p>
+                <h2 class="text-2xl font-black text-gray-800 uppercase">Confirmed</h2>
+                <p class="text-gray-400 text-[10px] font-bold tracking-widest uppercase">Order #{{ order_id }}</p>
             </div>
-            <div class="space-y-4 bg-gray-50 p-5 rounded-2xl border border-gray-100 mb-6 text-xs">
-                <div class="flex justify-between border-b pb-2"><span>Customer:</span> <b class="uppercase">{{ c_name }}</b></div>
-                <div class="flex justify-between border-b pb-2"><span>Phone:</span> <b>{{ c_phone }}</b></div>
-                <div class="flex justify-between"><span>Paid:</span> <b class="text-green-600">UGX {{ "{:,}".format(paid) }}</b></div>
-                <div class="flex justify-between text-lg pt-2 border-t"><span>Balance Due:</span> <b class="text-red-600 font-black">UGX {{ "{:,}".format(balance) }}</b></div>
+            <div class="space-y-4 bg-gray-50 p-5 rounded-2xl border border-gray-100 mb-6 text-xs font-medium">
+                <div class="flex justify-between border-b pb-2 text-gray-400 uppercase text-[9px]"><span>Customer</span> <span>Details</span></div>
+                <div class="flex justify-between"><span>Name:</span> <b class="uppercase">{{ c_name }}</b></div>
+                <div class="flex justify-between"><span>Phone:</span> <b>{{ c_phone }}</b></div>
+                <div class="flex justify-between pt-2 border-t text-green-600"><span>Paid:</span> <b>UGX {{ "{:,}".format(paid) }}</b></div>
+                <div class="flex justify-between text-lg pt-2 border-t text-red-600 font-black"><span>Balance Due:</span> <b>UGX {{ "{:,}".format(balance) }}</b></div>
             </div>
-            <button onclick="window.location.href='/'" class="w-full bg-pink-600 text-white font-black py-4 rounded-xl shadow-lg uppercase tracking-widest">Back to Shop</button>
+            <button onclick="window.location.href='/'" class="w-full bg-pink-600 text-white font-black py-4 rounded-xl shadow-lg">DONE</button>
         </div>
     </div>
     {% endif %}
@@ -35,30 +36,30 @@
     <div class="max-w-5xl mx-auto p-4 pt-10">
         <header class="text-center mb-10">
             <h1 class="text-5xl font-black text-pink-600 italic">Farouk's Florist</h1>
-            <p class="text-gray-400 font-bold uppercase text-[10px] tracking-widest mt-2">Premium Blooms • Delivered Fast</p>
+            <p class="text-gray-400 font-bold uppercase text-[10px] tracking-widest mt-2">Safe Cloud Ordering • Kampala</p>
         </header>
 
         <section class="mb-10 bg-white p-6 rounded-3xl shadow-sm border">
-            <h3 class="font-black text-[10px] uppercase mb-4 text-gray-400">Track Order Status</h3>
+            <h3 class="font-black text-[10px] uppercase mb-4 text-gray-400">Order Tracking</h3>
             <form action="/track" method="GET" class="flex gap-2">
-                <input type="number" name="order_id" placeholder="Enter Receipt ID (e.g. 12)" class="flex-1 bg-gray-50 rounded-xl px-4 py-3 outline-none border focus:border-pink-300">
+                <input type="number" name="order_id" placeholder="Enter Order #" class="flex-1 bg-gray-50 rounded-xl px-4 py-3 border outline-none focus:border-pink-300">
                 <button class="bg-gray-900 text-white px-8 py-3 rounded-xl font-bold uppercase text-xs">Track</button>
             </form>
             {% if track_order %}
             <div class="mt-4 p-5 bg-pink-50 border-l-4 border-pink-500 rounded-xl">
-                <p class="text-xs font-bold text-pink-800 uppercase">Status for Receipt #00{{ searched_id }}:</p>
-                <p class="text-2xl font-black text-pink-900 mt-1">{{ track_order['status'] }}</p>
+                <p class="text-xs font-bold text-pink-800 uppercase tracking-tighter">Current Status for #{{ searched_id }}:</p>
+                <p class="text-2xl font-black text-pink-900 mt-1 uppercase leading-tight">{{ track_order['status'] }}</p>
             </div>
             {% endif %}
         </section>
 
         <form action="/order" method="POST" class="grid lg:grid-cols-2 gap-10">
             <div class="space-y-6">
-                <h2 class="text-xl font-black text-gray-800 uppercase">1. Pick a Bouquet</h2>
+                <h2 class="text-xl font-black text-gray-800 uppercase tracking-tighter">1. Selection</h2>
                 <div class="grid grid-cols-2 gap-3">
                     <div class="bg-white border rounded-2xl p-2 shadow-sm cursor-pointer bouquet-card" onclick="selectB('Royal Red Roses', 50000, this)">
                         <img src="https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?auto=format&fit=crop&w=300" class="h-28 w-full object-cover rounded-xl">
-                        <p class="text-[10px] font-black mt-2">Royal Red Roses - 50k</p>
+                        <p class="text-[10px] font-black mt-2">Red Roses - 50k</p>
                     </div>
                     <div class="bg-white border rounded-2xl p-2 shadow-sm cursor-pointer bouquet-card" onclick="selectB('Sunflowers', 45000, this)">
                         <img src="https://images.unsplash.com/photo-1597848212624-a19eb35e2651?auto=format&fit=crop&w=300" class="h-28 w-full object-cover rounded-xl">
@@ -66,41 +67,38 @@
                     </div>
                     <div class="bg-white border rounded-2xl p-2 shadow-sm cursor-pointer bouquet-card" onclick="selectB('Pink Lilies', 60000, this)">
                         <img src="https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=300" class="h-28 w-full object-cover rounded-xl">
-                        <p class="text-[10px] font-black mt-2">Pink Lilies - 60k</p>
+                        <p class="text-[10px] font-black mt-2">Lilies - 60k</p>
                     </div>
                     <div class="bg-white border rounded-2xl p-2 shadow-sm cursor-pointer bouquet-card" onclick="selectB('Mixed Blooms', 35000, this)">
                         <img src="https://images.unsplash.com/photo-1591886960571-74d43a9d4166?auto=format&fit=crop&w=300" class="h-28 w-full object-cover rounded-xl">
-                        <p class="text-[10px] font-black mt-2">Mixed Blooms - 35k</p>
+                        <p class="text-[10px] font-black mt-2">Mixed - 35k</p>
                     </div>
                 </div>
-                <div class="bg-white p-4 rounded-2xl border">
-                    <label class="text-[10px] font-black text-gray-400 uppercase">Describe Your Look</label>
-                    <textarea name="custom_description" placeholder="Specify paper color, ribbon type, etc." class="w-full mt-2 bg-gray-50 p-4 rounded-xl outline-none border focus:border-pink-300 h-28 text-sm"></textarea>
-                </div>
+                <textarea name="custom_description" placeholder="Describe the look you want (paper, ribbon, etc)..." class="w-full bg-white p-4 rounded-2xl border outline-none h-32 focus:border-pink-300 text-sm shadow-inner"></textarea>
             </div>
 
             <div class="space-y-6">
-                <h2 class="text-xl font-black text-gray-800 uppercase">2. Checkout</h2>
+                <h2 class="text-xl font-black text-gray-800 uppercase tracking-tighter">2. Checkout</h2>
                 <div class="bg-white rounded-3xl p-6 shadow-xl border border-pink-100 space-y-4">
                     <input type="text" name="customer_name" placeholder="Receiver Name" required class="w-full bg-gray-50 rounded-xl p-4 border outline-none">
-                    <input type="tel" name="phone_number" placeholder="MoMo Phone Number" required class="w-full bg-gray-50 rounded-xl p-4 border border-pink-200 font-bold">
+                    <input type="tel" name="phone_number" placeholder="MoMo/Airtel Number" required class="w-full bg-gray-50 rounded-xl p-4 border border-pink-300 font-bold text-pink-600">
                     
                     <div class="bg-pink-600 text-white p-4 rounded-2xl text-center">
-                        <p class="text-[10px] font-bold uppercase opacity-70">Total to Pay:</p>
-                        <h3 class="text-2xl font-black" id="disp_price">Select Styles Above</h3>
+                        <p class="text-[10px] font-bold uppercase opacity-70">Total Price:</p>
+                        <h3 class="text-2xl font-black" id="disp_price">Select Bouquet</h3>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
-                        <label class="cursor-pointer"><input type="radio" name="payment_method" value="MTN" required class="hidden peer"><div class="peer-checked:bg-yellow-100 border p-3 rounded-xl text-center font-bold text-xs">MTN MOMO</div></label>
-                        <label class="cursor-pointer"><input type="radio" name="payment_method" value="Airtel" required class="hidden peer"><div class="peer-checked:bg-red-100 border p-3 rounded-xl text-center font-bold text-xs">AIRTEL MONEY</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="payment_method" value="MTN" required class="hidden peer"><div class="peer-checked:bg-yellow-100 border p-3 rounded-xl text-center font-bold text-[10px]">MTN</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="payment_method" value="Airtel" required class="hidden peer"><div class="peer-checked:bg-red-100 border p-3 rounded-xl text-center font-bold text-[10px]">AIRTEL</div></label>
                     </div>
 
-                    <input type="number" name="amount_paid" placeholder="Amount Paid Now (UGX)" required class="w-full bg-green-50 rounded-xl p-4 border border-green-200 font-black text-green-700">
-                    <textarea name="custom_note" placeholder="Message for the flower card..." class="w-full bg-gray-50 rounded-xl p-4 border outline-none text-sm"></textarea>
+                    <input type="number" name="amount_paid" placeholder="Amount Paid (UGX)" required class="w-full bg-green-50 rounded-xl p-4 border border-green-200 font-black text-green-700">
+                    <textarea name="custom_note" placeholder="Note for the flower card..." class="w-full bg-gray-50 rounded-xl p-4 border outline-none text-sm"></textarea>
                     
                     <input type="hidden" name="bouquet_type" id="hid_bouquet" required>
                     <input type="hidden" name="total_price" id="hid_total" value="0">
-                    <button type="submit" class="w-full bg-pink-600 text-white font-black py-5 rounded-2xl shadow-xl hover:bg-pink-700 uppercase">Confirm Order</button>
+                    <button type="submit" class="w-full bg-pink-600 text-white font-black py-5 rounded-2xl shadow-xl hover:bg-pink-700 uppercase tracking-widest">Confirm & Pay</button>
                 </div>
             </div>
         </form>

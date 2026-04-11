@@ -1,8 +1,7 @@
 import sqlite3
-import csv
-from io import StringIO
+import os
 from functools import wraps
-from flask import Flask, render_template, request, redirect, url_for, make_response, Response
+from flask import Flask, render_template, request, redirect, url_for, Response
 
 app = Flask(__name__)
 
@@ -22,9 +21,13 @@ def requires_auth(f):
         return f(*args, **kwargs)
     return decorated
 
-# --- DATABASE ---
+# --- PERSISTENT DATABASE PATH ---
+# If /data exists (Render Disk), use it. Otherwise, use local directory.
+DB_FOLDER = '/data' if os.path.exists('/data') else '.'
+DB_PATH = os.path.join(DB_FOLDER, 'database.db')
+
 def get_db_connection():
-    conn = sqlite3.connect('database.db')
+    conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -80,14 +83,16 @@ def order():
         
         return render_template('index.html', receipt=True, order_id=order_id, paid=paid, balance=balance, bouquet=bouquet, c_name=name, c_phone=phone)
     except Exception as e:
-        return f"Error: {e}"
+        return f"Database Error: {e}"
 
 @app.route('/track')
 def track():
     order_id = request.args.get('order_id')
-    conn = get_db_connection()
-    order = conn.execute('SELECT * FROM orders WHERE id = ?', (order_id,)).fetchone()
-    conn.close()
+    order = None
+    if order_id:
+        conn = get_db_connection()
+        order = conn.execute('SELECT * FROM orders WHERE id = ?', (order_id,)).fetchone()
+        conn.close()
     return render_template('index.html', track_order=order, searched_id=order_id)
 
 @app.route('/admin')

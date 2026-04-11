@@ -3,63 +3,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | Farouk's Florist</title>
+    <title>Admin Panel | Farouk's Florist</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-100 min-h-screen">
     
     <nav class="bg-white border-b p-4 sticky top-0 z-50 shadow-sm">
         <div class="max-w-6xl mx-auto flex justify-between items-center">
-            <h1 class="text-2xl font-black text-gray-800">Admin Command Center</h1>
-            <a href="/export_orders" class="bg-green-600 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:bg-green-700 transition">📥 Export CSV</a>
+            <h1 class="text-2xl font-black text-gray-800">Florist Command Center</h1>
+            <a href="/export_orders" class="bg-green-600 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:bg-green-700 transition">📥 Export Orders</a>
         </div>
     </nav>
 
     <div class="max-w-6xl mx-auto p-4 py-8">
         <div class="grid gap-6">
             {% for order in orders %}
-            <div class="bg-white rounded-2xl shadow-sm border p-6 flex flex-col md:flex-row gap-6 items-start md:items-center">
-                
-                <div class="w-full md:w-1/4">
-                    <span class="text-[10px] font-black text-gray-300 uppercase block mb-1">Order #{{ order['id'] }}</span>
-                    <h2 class="text-lg font-bold text-gray-900">{{ order['customer_name'] }}</h2>
-                    <a href="tel:{{ order['phone_number'] }}" class="text-blue-600 font-bold flex items-center mt-1">
-                        <span class="mr-1">📱</span> {{ order['phone_number'] }}
+            <div class="bg-white rounded-2xl shadow-sm border p-6 flex flex-col md:flex-row gap-6 items-start md:items-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-2 h-full {% if order['status'] == 'Delivered ✅' %}bg-green-500{% else %}bg-pink-500{% endif %}"></div>
+
+                <div class="w-full md:w-1/4 pl-2">
+                    <span class="text-[10px] font-black text-gray-300 uppercase block mb-1 tracking-widest">Order #{{ order['id'] }}</span>
+                    <h2 class="text-lg font-bold text-gray-900 leading-tight">{{ order['customer_name'] }}</h2>
+                    <a href="tel:{{ order['phone_number'] }}" class="text-blue-600 font-black flex items-center mt-2 hover:underline">
+                        <span class="mr-2">📱</span> {{ order['phone_number'] }}
                     </a>
                 </div>
 
                 <div class="w-full md:w-1/3">
-                    <p class="text-pink-600 font-black text-sm">{{ order['bouquet_type'] }}</p>
-                    <div class="bg-gray-50 p-3 rounded-lg mt-2 italic text-sm text-gray-600 border">
-                        "{{ order['custom_note'] or 'No custom note' }}"
+                    <p class="text-pink-600 font-black text-xs uppercase tracking-wider mb-1">{{ order['bouquet_type'] }}</p>
+                    <div class="bg-gray-50 p-3 rounded-xl italic text-sm text-gray-600 border border-gray-100">
+                        "{{ order['custom_note'] or 'No custom instructions provided.' }}"
                     </div>
                 </div>
 
                 <div class="w-full md:w-1/4">
-                    <p class="text-[10px] font-bold text-gray-400 uppercase">Payment ID</p>
-                    <p class="font-mono text-sm bg-yellow-50 text-yellow-800 p-1 px-2 rounded border border-yellow-100 inline-block mt-1">
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-tighter">Payment Ref</p>
+                    <p class="font-mono text-xs bg-yellow-50 text-yellow-800 px-2 py-1 rounded border border-yellow-200 inline-block mt-1">
                         {{ order['payment_proof'] }}
                     </p>
-                    <p class="text-green-700 font-black mt-2">UGX {{ "{:,}".format(order['total_price']|int) }}</p>
+                    <p class="text-green-700 font-black mt-2 text-lg">UGX {{ "{:,}".format(order['total_price']|int) }}</p>
                 </div>
 
                 <div class="w-full md:w-1/4 text-right">
-                    <span class="block text-[10px] font-bold text-gray-400 uppercase mb-2">Current Status: <b class="text-gray-900">{{ order['status'] }}</b></span>
+                    <div class="mb-4">
+                        <span class="text-[10px] font-black text-gray-400 uppercase block">Status</span>
+                        <span class="font-black text-gray-800 text-xs">{{ order['status'] }}</span>
+                    </div>
+                    
                     <div class="flex flex-wrap md:justify-end gap-2">
                         <form action="/update_status/{{ order['id'] }}/working" method="POST">
-                            <button class="bg-orange-100 text-orange-700 text-[10px] font-black px-3 py-2 rounded uppercase hover:bg-orange-200">🛠 Start</button>
+                            <button class="bg-gray-100 hover:bg-orange-100 text-gray-700 hover:text-orange-700 text-[10px] font-black px-3 py-2 rounded-lg transition-colors">START</button>
                         </form>
                         <form action="/update_status/{{ order['id'] }}/delivering" method="POST">
-                            <button class="bg-blue-100 text-blue-700 text-[10px] font-black px-3 py-2 rounded uppercase hover:bg-blue-200">🚚 Ship</button>
+                            <button class="bg-gray-100 hover:bg-blue-100 text-gray-700 hover:text-blue-700 text-[10px] font-black px-3 py-2 rounded-lg transition-colors">SHIP</button>
                         </form>
                         <form action="/update_status/{{ order['id'] }}/done" method="POST">
-                            <button class="bg-green-100 text-green-700 text-[10px] font-black px-3 py-2 rounded uppercase hover:bg-green-200">✅ Done</button>
+                            <button class="bg-gray-100 hover:bg-green-100 text-gray-700 hover:text-green-700 text-[10px] font-black px-3 py-2 rounded-lg transition-colors">DONE</button>
                         </form>
                     </div>
                 </div>
 
             </div>
             {% endfor %}
+            
+            {% if not orders %}
+            <div class="text-center py-20 bg-white rounded-2xl border-2 border-dashed border-gray-200">
+                <p class="text-gray-400 font-bold">No orders received yet.</p>
+            </div>
+            {% endif %}
         </div>
     </div>
 </body>

@@ -3,6 +3,7 @@ from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, Response
 from supabase import create_client, Client
 
+
 app = Flask(__name__)
 
 # --- CLOUD DATABASE CONFIG ---

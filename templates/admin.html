@@ -1,52 +1,40 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Florist Admin | Order Management</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Florist Admin Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
-<link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
 </head>
-<body class="bg-slate-50 p-8">
-    <div class="max-w-5xl mx-auto">
-        <div class="flex justify-between items-center mb-8">
-            <h1 class="text-3xl font-bold text-gray-800 border-l-4 border-pink-500 pl-4">Florist Orders Ledger</h1>
-            <a href="/" class="text-pink-600 hover:underline">← Open Customer Storefront</a>
+<body class="bg-gray-100 font-sans">
+    <div class="container mx-auto p-6">
+        <div class="flex flex-col md:flex-row justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">Order Management</h1>
+            
+            <a href="/export_orders" class="mt-4 md:mt-0 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg shadow-lg flex items-center transition">
+                <span class="mr-2">📥</span> Download Excel (CSV)
+            </a>
         </div>
-        
-        <div class="bg-white shadow-xl rounded-2xl overflow-hidden">
-            <table class="w-full text-left border-collapse">
-                <thead class="bg-gray-100 text-gray-600 uppercase text-xs font-bold">
-                    <tr>
-                        <th class="p-4 border-b">ID</th>
-                        <th class="p-4 border-b">Customer Name</th>
-                        <th class="p-4 border-b">Paid (UGX)</th>
-                        <th class="p-4 border-b">Balance (UGX)</th>
-                        <th class="p-4 border-b">Current Status</th>
-                        <th class="p-4 border-b text-center">Update Progress</th>
+
+        <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            <table class="min-w-full leading-normal">
+                <thead>
+                    <tr class="bg-gray-800 text-white text-left text-xs uppercase font-semibold tracking-wider">
+                        <th class="px-5 py-3 border-b-2">ID</th>
+                        <th class="px-5 py-3 border-b-2">Customer</th>
+                        <th class="px-5 py-3 border-b-2">Items</th>
+                        <th class="px-5 py-3 border-b-2">Price</th>
+                        <th class="px-5 py-3 border-b-2">Date</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
+                <tbody class="text-gray-700">
                     {% for order in orders %}
-                    <tr class="hover:bg-pink-50 transition">
-                        <td class="p-4 font-mono text-gray-400">#{{ order[0] }}</td>
-                        <td class="p-4 font-bold text-gray-800">{{ order[1] }}</td>
-                        <td class="p-4 text-green-600 font-semibold">{{ "{:,.0f}".format(order[2]) }}</td>
-                        <td class="p-4 text-red-500 font-semibold">{{ "{:,.0f}".format(order[3]) }}</td>
-                        <td class="p-4">
-                            {% if order[4] == 'Confirmed' %}
-                                <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold">Confirmed</span>
-                            {% elif order[4] == 'Working' %}
-                                <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-bold">Working on Order</span>
-                            {% else %}
-                                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">Delivered</span>
-                            {% endif %}
-                        </td>
-                        <td class="p-4 text-center space-x-2">
-                            <a href="/update-status/{{ order[0] }}/Working" 
-                               class="inline-block bg-yellow-500 text-white px-3 py-1 rounded-lg text-xs font-bold hover:bg-yellow-600">Start Prep</a>
-                            
-                            <a href="/update-status/{{ order[0] }}/Delivered" 
-                               class="inline-block bg-green-600 text-white px-3 py-1 rounded-lg text-xs font-bold hover:bg-green-700">Mark Delivered</a>
-                        </td>
+                    <tr class="hover:bg-gray-50 border-b border-gray-200">
+                        <td class="px-5 py-5 text-sm font-bold">{{ order['id'] }}</td>
+                        <td class="px-5 py-5 text-sm">{{ order['customer_name'] }}</td>
+                        <td class="px-5 py-5 text-sm">{{ order['items'] }}</td>
+                        <td class="px-5 py-5 text-sm">UGX {{ order['total_price'] }}</td>
+                        <td class="px-5 py-5 text-sm italic">{{ order['created_at'] }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>

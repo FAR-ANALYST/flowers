@@ -1,10 +1,33 @@
 import sqlite3
 import csv
 from io import StringIO
-from flask import Flask, render_template, request, redirect, url_for, make_response
+from functools import wraps
+from flask import Flask, render_template, request, redirect, url_for, make_response, Response
 
 app = Flask(__name__)
 
+# --- SECURITY CONFIGURATION ---
+def check_auth(username, password):
+    """Check if a username/password combination is valid."""
+    return username == 'FAROUK' and password == 'FAROUK2020'
+
+def authenticate():
+    """Sends a 401 response that enables basic auth"""
+    return Response(
+    'Access Denied: Please provide correct credentials.\n'
+    'If you forgot them, contact the developer.', 401,
+    {'WWW-Authenticate': 'Basic realm="Login Required"'})
+
+def requires_auth(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        auth = request.authorization
+        if not auth or not check_auth(auth.username, auth.password):
+            return authenticate()
+        return f(*args, **kwargs)
+    return decorated
+
+# --- DATABASE LOGIC ---
 def get_db_connection():
     conn = sqlite3.connect('database.db')
     conn.row_factory = sqlite3.Row
@@ -28,8 +51,9 @@ def init_db():
     conn.commit()
     conn.close()
 
-# Initialize database on start
 init_db()
+
+# --- ROUTES ---
 
 @app.route('/')
 def index():
@@ -66,6 +90,7 @@ def track():
     return render_template('index.html', track_order=order, searched_id=order_id)
 
 @app.route('/admin')
+@requires_auth # PASSWORD PROTECTED
 def admin():
     conn = get_db_connection()
     orders = conn.execute('SELECT * FROM orders ORDER BY id DESC').fetchall()
@@ -73,6 +98,7 @@ def admin():
     return render_template('admin.html', orders=orders)
 
 @app.route('/update_status/<int:order_id>/<string:status>', methods=['POST'])
+@requires_auth # PASSWORD PROTECTED
 def update_status(order_id, status):
     status_map = {
         'working': 'Order being worked on',
@@ -87,6 +113,7 @@ def update_status(order_id, status):
     return redirect(url_for('admin'))
 
 @app.route('/export_orders')
+@requires_auth # PASSWORD PROTECTED
 def export_orders():
     conn = get_db_connection()
     cursor = conn.cursor()

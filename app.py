@@ -5,11 +5,28 @@ from flask import Flask, render_template, request, redirect, url_for, make_respo
 
 app = Flask(__name__)
 
-# Helper function to connect to the database
 def get_db_connection():
     conn = sqlite3.connect('database.db')
     conn.row_factory = sqlite3.Row
     return conn
+
+# THIS PART FIXES THE 500 ERROR
+def init_db():
+    conn = get_db_connection()
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            customer_name TEXT NOT NULL,
+            items TEXT NOT NULL,
+            total_price TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    conn.commit()
+    conn.close()
+
+# Run the fix immediately
+init_db()
 
 @app.route('/')
 def index():
@@ -20,7 +37,6 @@ def order():
     name = request.form.get('name')
     items = request.form.get('items')
     total = request.form.get('total')
-    
     conn = get_db_connection()
     conn.execute('INSERT INTO orders (customer_name, items, total_price) VALUES (?, ?, ?)',
                  (name, items, total))
@@ -30,37 +46,28 @@ def order():
 
 @app.route('/admin')
 def admin():
-    conn = get_db_connection()
-    # If the error persists, try removing 'ORDER BY id DESC' 
-    # just to see if the page loads.
-    orders = conn.execute('SELECT * FROM orders').fetchall()
-    conn.close()
-    return render_template('admin.html', orders=orders)
+    try:
+        conn = get_db_connection()
+        orders = conn.execute('SELECT * FROM orders ORDER BY id DESC').fetchall()
+        conn.close()
+        return render_template('admin.html', orders=orders)
+    except Exception as e:
+        return f"Database Error: {e}"
 
-# --- NEW EXPORT LOGIC ---
 @app.route('/export_orders')
 def export_orders():
     conn = get_db_connection()
     cursor = conn.cursor()
-    
-    # Get all orders from the table
     cursor.execute("SELECT id, customer_name, items, total_price, created_at FROM orders")
     rows = cursor.fetchall()
     conn.close()
-    
-    # Create the CSV data
     si = StringIO()
     cw = csv.writer(si)
-    
-    # Add Column Headers
     cw.writerow(['Order ID', 'Customer Name', 'Items Ordered', 'Total Price', 'Order Date'])
     cw.writerows(rows)
-    
-    # Create the response to trigger the browser download
     output = make_response(si.getvalue())
-    output.headers["Content-Disposition"] = "attachment; filename=florist_orders_backup.csv"
+    output.headers["Content-Disposition"] = "attachment; filename=florist_orders.csv"
     output.headers["Content-type"] = "text/csv"
-    
     return output
 
 if __name__ == "__main__":

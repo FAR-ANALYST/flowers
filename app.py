@@ -10,15 +10,15 @@ def get_db_connection():
     conn.row_factory = sqlite3.Row
     return conn
 
-# This builds the table structure to match your new fields
+# This ensures the database matches our original 3-column plan
 def init_db():
     conn = get_db_connection()
     conn.execute('''
         CREATE TABLE IF NOT EXISTS orders (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT,
-            screen_shot TEXT,
-            amount_paid TEXT,
+            customer_name TEXT NOT NULL,
+            items TEXT NOT NULL,
+            total_price TEXT NOT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
@@ -33,15 +33,15 @@ def index():
 
 @app.route('/order', methods=['POST'])
 def order():
-    # These 'get' names MUST match the 'name=' in index.html
-    name = request.form.get('name')
-    screen_shot = request.form.get('screen_shot')
-    amount_paid = request.form.get('amount_paid')
+    # Matching the original HTML input names
+    name = request.form.get('customer_name')
+    items = request.form.get('items')
+    price = request.form.get('total_price')
     
     try:
         conn = get_db_connection()
-        conn.execute('INSERT INTO orders (name, screen_shot, amount_paid) VALUES (?, ?, ?)',
-                     (name, screen_shot, amount_paid))
+        conn.execute('INSERT INTO orders (customer_name, items, total_price) VALUES (?, ?, ?)',
+                     (name, items, price))
         conn.commit()
         conn.close()
         return redirect(url_for('index'))
@@ -59,15 +59,17 @@ def admin():
 def export_orders():
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT id, name, screen_shot, amount_paid, created_at FROM orders")
+    cursor.execute("SELECT id, customer_name, items, total_price, created_at FROM orders")
     rows = cursor.fetchall()
     conn.close()
+    
     si = StringIO()
     cw = csv.writer(si)
-    cw.writerow(['ID', 'Customer Name', 'Screenshot/Proof', 'Amount Paid', 'Date'])
+    cw.writerow(['ID', 'Customer Name', 'Items', 'Total Price', 'Date'])
     cw.writerows(rows)
+    
     output = make_response(si.getvalue())
-    output.headers["Content-Disposition"] = "attachment; filename=orders.csv"
+    output.headers["Content-Disposition"] = "attachment; filename=florist_orders.csv"
     output.headers["Content-type"] = "text/csv"
     return output
 

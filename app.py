@@ -10,22 +10,21 @@ def get_db_connection():
     conn.row_factory = sqlite3.Row
     return conn
 
-# THIS PART FIXES THE 500 ERROR
+# This builds the table structure to match your new fields
 def init_db():
     conn = get_db_connection()
     conn.execute('''
         CREATE TABLE IF NOT EXISTS orders (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            customer_name TEXT NOT NULL,
-            items TEXT NOT NULL,
-            total_price TEXT NOT NULL,
+            name TEXT,
+            screen_shot TEXT,
+            amount_paid TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
     conn.commit()
     conn.close()
 
-# Run the fix immediately
 init_db()
 
 @app.route('/')
@@ -34,39 +33,41 @@ def index():
 
 @app.route('/order', methods=['POST'])
 def order():
+    # These 'get' names MUST match the 'name=' in index.html
     name = request.form.get('name')
-    items = request.form.get('screenshot')
-    total = request.form.get('amount paid')
-    conn = get_db_connection()
-    conn.execute('INSERT INTO orders (customer_name, items, total_price) VALUES (?, ?, ?)',
-                 (name, items, total))
-    conn.commit()
-    conn.close()
-    return redirect(url_for('index'))
+    screen_shot = request.form.get('screen_shot')
+    amount_paid = request.form.get('amount_paid')
+    
+    try:
+        conn = get_db_connection()
+        conn.execute('INSERT INTO orders (name, screen_shot, amount_paid) VALUES (?, ?, ?)',
+                     (name, screen_shot, amount_paid))
+        conn.commit()
+        conn.close()
+        return redirect(url_for('index'))
+    except Exception as e:
+        return f"Database Error: {e}"
 
 @app.route('/admin')
 def admin():
-    try:
-        conn = get_db_connection()
-        orders = conn.execute('SELECT * FROM orders ORDER BY id DESC').fetchall()
-        conn.close()
-        return render_template('admin.html', orders=orders)
-    except Exception as e:
-        return f"Database Error: {e}"
+    conn = get_db_connection()
+    orders = conn.execute('SELECT * FROM orders ORDER BY id DESC').fetchall()
+    conn.close()
+    return render_template('admin.html', orders=orders)
 
 @app.route('/export_orders')
 def export_orders():
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT id, customer_name, items, total_price, created_at FROM orders")
+    cursor.execute("SELECT id, name, screen_shot, amount_paid, created_at FROM orders")
     rows = cursor.fetchall()
     conn.close()
     si = StringIO()
     cw = csv.writer(si)
-    cw.writerow(['Order ID', 'Customer Name', 'Items Ordered', 'Total Price', 'Order Date'])
+    cw.writerow(['ID', 'Customer Name', 'Screenshot/Proof', 'Amount Paid', 'Date'])
     cw.writerows(rows)
     output = make_response(si.getvalue())
-    output.headers["Content-Disposition"] = "attachment; filename=florist_orders.csv"
+    output.headers["Content-Disposition"] = "attachment; filename=orders.csv"
     output.headers["Content-type"] = "text/csv"
     return output
 

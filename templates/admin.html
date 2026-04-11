@@ -3,61 +3,63 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel | Farouk's Florist</title>
+    <title>Admin Dashboard | Farouk's Florist</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-50 min-h-screen">
-    <nav class="bg-white shadow-sm border-b border-gray-200 p-4">
-        <div class="container mx-auto flex justify-between items-center">
-            <h1 class="text-xl font-bold text-gray-800">Admin Command Center</h1>
-            <a href="/export_orders" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded shadow transition">
-                📥 Download CSV Backup
-            </a>
+<body class="bg-gray-100 min-h-screen">
+    
+    <nav class="bg-white border-b p-4 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-black text-gray-800">Admin Command Center</h1>
+            <a href="/export_orders" class="bg-green-600 text-white px-5 py-2 rounded-full font-bold text-sm shadow-md hover:bg-green-700 transition">📥 Export CSV</a>
         </div>
     </nav>
 
-    <div class="container mx-auto p-4 md:p-6 mt-4">
-        <div class="bg-white rounded shadow border overflow-x-auto">
-            <table class="min-w-full text-left text-sm whitespace-nowrap">
-                <thead class="bg-gray-800 text-white">
-                    <tr>
-                        <th class="p-3">ID</th>
-                        <th class="p-3">Customer</th>
-                        <th class="p-3">Bouquet / Notes</th>
-                        <th class="p-3">Price</th>
-                        <th class="p-3">Update Status</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200">
-                    {% for order in orders %}
-                    <tr class="hover:bg-blue-50 transition">
-                        <td class="p-3 font-bold text-gray-700">#{{ order['id'] }}</td>
-                        <td class="p-3 font-semibold">{{ order['customer_name'] }}<br><span class="text-xs text-gray-400 font-normal">{{ order['created_at'] }}</span></td>
-                        
-                        <td class="p-3">
-                            <span class="font-bold text-pink-600">{{ order['bouquet_type'] }}</span>
-                            {% if order['custom_note'] %}
-                                <p class="text-xs text-gray-500 mt-1 max-w-xs whitespace-normal bg-gray-100 p-1 rounded">"{{ order['custom_note'] }}"</p>
-                            {% endif %}
-                        </td>
-                        
-                        <td class="p-3 text-green-700 font-bold">UGX {{ "{:,}".format(order['total_price']|int) }}</td>
-                        
-                        <td class="p-3">
-                            <form action="/update_status/{{ order['id'] }}" method="POST" class="flex gap-2">
-                                <select name="status" class="border rounded p-1 text-sm bg-white outline-none focus:ring-1 focus:ring-blue-500">
-                                    <option value="Order Received" {% if order['status'] == 'Order Received' %}selected{% endif %}>Order Received</option>
-                                    <option value="Order being worked on" {% if order['status'] == 'Order being worked on' %}selected{% endif %}>Working on it</option>
-                                    <option value="Delivery in progress" {% if order['status'] == 'Delivery in progress' %}selected{% endif %}>Out for Delivery</option>
-                                    <option value="Delivered" {% if order['status'] == 'Delivered' %}selected{% endif %}>Delivered ✅</option>
-                                </select>
-                                <button type="submit" class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700">Save</button>
-                            </form>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <div class="max-w-6xl mx-auto p-4 py-8">
+        <div class="grid gap-6">
+            {% for order in orders %}
+            <div class="bg-white rounded-2xl shadow-sm border p-6 flex flex-col md:flex-row gap-6 items-start md:items-center">
+                
+                <div class="w-full md:w-1/4">
+                    <span class="text-[10px] font-black text-gray-300 uppercase block mb-1">Order #{{ order['id'] }}</span>
+                    <h2 class="text-lg font-bold text-gray-900">{{ order['customer_name'] }}</h2>
+                    <a href="tel:{{ order['phone_number'] }}" class="text-blue-600 font-bold flex items-center mt-1">
+                        <span class="mr-1">📱</span> {{ order['phone_number'] }}
+                    </a>
+                </div>
+
+                <div class="w-full md:w-1/3">
+                    <p class="text-pink-600 font-black text-sm">{{ order['bouquet_type'] }}</p>
+                    <div class="bg-gray-50 p-3 rounded-lg mt-2 italic text-sm text-gray-600 border">
+                        "{{ order['custom_note'] or 'No custom note' }}"
+                    </div>
+                </div>
+
+                <div class="w-full md:w-1/4">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase">Payment ID</p>
+                    <p class="font-mono text-sm bg-yellow-50 text-yellow-800 p-1 px-2 rounded border border-yellow-100 inline-block mt-1">
+                        {{ order['payment_proof'] }}
+                    </p>
+                    <p class="text-green-700 font-black mt-2">UGX {{ "{:,}".format(order['total_price']|int) }}</p>
+                </div>
+
+                <div class="w-full md:w-1/4 text-right">
+                    <span class="block text-[10px] font-bold text-gray-400 uppercase mb-2">Current Status: <b class="text-gray-900">{{ order['status'] }}</b></span>
+                    <div class="flex flex-wrap md:justify-end gap-2">
+                        <form action="/update_status/{{ order['id'] }}/working" method="POST">
+                            <button class="bg-orange-100 text-orange-700 text-[10px] font-black px-3 py-2 rounded uppercase hover:bg-orange-200">🛠 Start</button>
+                        </form>
+                        <form action="/update_status/{{ order['id'] }}/delivering" method="POST">
+                            <button class="bg-blue-100 text-blue-700 text-[10px] font-black px-3 py-2 rounded uppercase hover:bg-blue-200">🚚 Ship</button>
+                        </form>
+                        <form action="/update_status/{{ order['id'] }}/done" method="POST">
+                            <button class="bg-green-100 text-green-700 text-[10px] font-black px-3 py-2 rounded uppercase hover:bg-green-200">✅ Done</button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+            {% endfor %}
         </div>
     </div>
 </body>

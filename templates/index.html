@@ -1,56 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Floral Boutique | Order Form</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-<link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
-</head>
-<body class="bg-pink-50 min-h-screen flex items-center justify-center p-4">
-
-    <div class="max-w-md w-full bg-white shadow-2xl rounded-3xl overflow-hidden">
-        <div class="bg-pink-600 p-6 text-white text-center">
-            <h1 class="text-2xl font-bold tracking-tight">FLORAL BOUTIQUE</h1>
-            <p class="text-pink-100 text-sm italic">Freshness delivered in Uganda</p>
-        </div>
-
-        <form action="/order" method="POST" enctype="multipart/form-data" class="p-8 space-y-5">
-            
-            <div>
-                <label class="block text-sm font-semibold text-gray-700">Customer Name</label>
-                <input type="text" name="name" required 
-                    class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-pink-500 focus:border-pink-500" 
-                    placeholder="Enter your name">
-            </div>
-
-            <div class="bg-pink-50 p-4 rounded-2xl border border-pink-100">
-                <h3 class="text-pink-700 font-bold mb-2">Payment Details</h3>
-                <p class="text-xs text-gray-600 mb-3">Bouquet Price: UGX 150,000</p>
-                
-                <div class="space-y-3">
-                    <div>
-                        <label class="block text-xs font-bold text-gray-500 uppercase">Amount Paid (UGX)</label>
-                        <input type="number" name="amount_paid" required 
-                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-pink-500 focus:border-pink-500">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-gray-500 uppercase">Upload MoMo Screenshot</label>
-                        <input type="file" name="screenshot" accept="image/*" 
-                            class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-pink-600 file:text-white hover:file:bg-pink-700">
-                    </div>
-                </div>
-            </div>
-
-            <button type="submit" 
-                class="w-full bg-pink-600 text-white py-4 rounded-2xl font-bold text-lg hover:bg-pink-700 transform transition active:scale-95 shadow-lg">
-                Confirm Order
-            </button>
-            
-            <p class="text-center text-xs text-gray-400">Your balance will be calculated automatically.</p>
-        </form>
+<form action="/order" method="POST" class="space-y-4">
+    <div>
+        <label>Your Name:</label>
+        <input type="text" name="customer_name" required class="border p-2 w-full">
     </div>
-
-</body>
-</html>
+    <div>
+        <label>Flower Items:</label>
+        <input type="text" name="items" required class="border p-2 w-full">
+    </div>
+    <div>
+        <label>Total Price (UGX):</label>
+        <input type="number" name="total_price" required class="border p-2 w-full">
+    </div>
+    <button type="submit" class="bg-pink-600 text-white px-6 py-2 rounded shadow">
+        Confirm Order
+    </button>
+</form>

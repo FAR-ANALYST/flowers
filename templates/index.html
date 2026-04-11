@@ -1,129 +1,54 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Farouk's Florist</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        .selected-card { border: 4px solid #db2777 !important; background-color: #fdf2f8; }
-    </style>
-</head>
-<body class="bg-gray-50 font-sans pb-20">
-
-    {% if receipt %}
-    <div class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border-t-8 border-pink-600">
-            <h2 class="text-2xl font-black text-gray-800">Order Confirmed!</h2>
-            <p class="text-gray-500 text-sm mt-2 font-bold italic">Check your phone for a MoMo prompt</p>
-            <div class="my-6 p-4 bg-gray-50 rounded-2xl text-left space-y-2 border">
-                <div class="flex justify-between text-sm"><span>Order ID:</span> <b>#{{ order_id }}</b></div>
-                <div class="flex justify-between text-sm"><span>Paid:</span> <b class="text-green-600">UGX {{ "{:,}".format(paid) }}</b></div>
-                <div class="flex justify-between text-lg"><span>Balance:</span> <b class="text-red-600">UGX {{ "{:,}".format(balance) }}</b></div>
+{% if receipt %}
+    <div class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl border-t-8 border-pink-600 relative">
+            
+            <div class="bg-yellow-100 text-yellow-800 text-[10px] font-black py-2 px-4 rounded-full mb-6 text-center animate-bounce">
+                📸 PLEASE SCREENSHOT THIS FOR THE DELIVERY RIDER
             </div>
-            <button onclick="window.location.href='/'" class="w-full bg-pink-600 text-white font-black py-4 rounded-xl shadow-lg">DONE</button>
+
+            <div class="text-center mb-6">
+                <div class="text-4xl mb-2">🌸</div>
+                <h2 class="text-2xl font-black text-gray-800">Order Confirmed</h2>
+                <p class="text-gray-400 text-[10px] uppercase font-bold tracking-widest">Farouk's Florist Receipt</p>
+            </div>
+            
+            <div class="space-y-4 bg-gray-50 p-5 rounded-2xl border border-gray-100 mb-6">
+                <div class="flex justify-between items-center border-b pb-2">
+                    <span class="text-[10px] font-bold text-gray-400 uppercase">Order ID</span>
+                    <b class="text-lg font-black text-pink-600">#00{{ order_id }}</b>
+                </div>
+
+                <div class="text-xs space-y-1">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase">Customer Details</p>
+                    <p class="font-bold text-gray-800">{{ c_name }}</p>
+                    <p class="text-blue-600 font-bold">{{ c_phone }}</p>
+                </div>
+
+                <div class="pt-2 space-y-2">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-gray-500">Bouquet:</span> 
+                        <span class="font-bold text-gray-800">{{ bouquet }}</span>
+                    </div>
+                    <div class="flex justify-between text-xs">
+                        <span class="text-gray-500">Amount Paid:</span> 
+                        <b class="text-green-600">UGX {{ "{:,}".format(paid) }}</b>
+                    </div>
+                    <hr class="border-dashed">
+                    <div class="flex justify-between text-base">
+                        <span class="font-black text-gray-900">Balance Due:</span> 
+                        <b class="text-red-600 font-black">UGX {{ "{:,}".format(balance) }}</b>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-[9px] text-gray-400 text-center mb-6 leading-tight">
+                Your order is being processed. Check your phone for the MoMo/Airtel prompt. 
+                Keep this screen safe to verify your identity upon delivery.
+            </p>
+
+            <button onclick="window.location.href='/'" class="w-full bg-gray-900 text-white font-black py-4 rounded-xl shadow-lg hover:bg-black transition">
+                CLOSE & GO HOME
+            </button>
         </div>
     </div>
     {% endif %}
-
-    <div class="max-w-5xl mx-auto p-4 pt-10">
-        <header class="text-center mb-10">
-            <h1 class="text-5xl font-black text-pink-600 italic">Farouk's Florist</h1>
-            <p class="text-gray-400 font-bold uppercase text-[10px] tracking-[0.3em]">Premium Blooms • Kampala</p>
-        </header>
-
-        <section class="mb-10 bg-white p-6 rounded-3xl shadow-sm border">
-            <h3 class="font-black text-xs uppercase mb-4 text-gray-400">Track Your Order</h3>
-            <form action="/track" method="GET" class="flex gap-2">
-                <input type="number" name="order_id" placeholder="Enter ID" class="flex-1 bg-gray-100 rounded-xl px-4 py-2 outline-none">
-                <button class="bg-gray-800 text-white px-6 py-2 rounded-xl font-bold">Track</button>
-            </form>
-            {% if track_order %}
-            <div class="mt-4 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-lg">
-                <p class="text-xs font-bold text-blue-800">Status for #{{ searched_id }}:</p>
-                <p class="text-xl font-black text-blue-900">{{ track_order['status'] }}</p>
-            </div>
-            {% endif %}
-        </section>
-
-        <form action="/order" method="POST" id="orderForm" class="grid lg:grid-cols-2 gap-10">
-            
-            <div class="space-y-6">
-                <h2 class="text-xl font-black text-gray-800 uppercase">1. Choose a Style</h2>
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-white border rounded-2xl p-2 shadow-sm cursor-pointer transition-all bouquet-card" onclick="selectB('Royal Red Roses', 50000, this)">
-                        <img src="https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?auto=format&fit=crop&w=300" class="h-24 w-full object-cover rounded-xl">
-                        <p class="text-[10px] font-bold mt-1">Royal Red Roses</p>
-                        <p class="text-xs font-black text-pink-600">50k</p>
-                    </div>
-                    <div class="bg-white border rounded-2xl p-2 shadow-sm cursor-pointer transition-all bouquet-card" onclick="selectB('Sunshine Sunflower', 45000, this)">
-                        <img src="https://images.unsplash.com/photo-1597848212624-a19eb35e2651?auto=format&fit=crop&w=300" class="h-24 w-full object-cover rounded-xl">
-                        <p class="text-[10px] font-bold mt-1">Sunshine Sunflower</p>
-                        <p class="text-xs font-black text-pink-600">45k</p>
-                    </div>
-                    <div class="bg-white border rounded-2xl p-2 shadow-sm cursor-pointer transition-all bouquet-card" onclick="selectB('Pink Lily', 60000, this)">
-                        <img src="https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=300" class="h-24 w-full object-cover rounded-xl">
-                        <p class="text-[10px] font-bold mt-1">Pink Lily Delight</p>
-                        <p class="text-xs font-black text-pink-600">60k</p>
-                    </div>
-                    <div class="bg-white border rounded-2xl p-2 shadow-sm cursor-pointer transition-all bouquet-card" onclick="selectB('Field Blooms', 35000, this)">
-                        <img src="https://images.unsplash.com/photo-1591886960571-74d43a9d4166?auto=format&fit=crop&w=300" class="h-24 w-full object-cover rounded-xl">
-                        <p class="text-[10px] font-bold mt-1">Mixed Field Blooms</p>
-                        <p class="text-xs font-black text-pink-600">35k</p>
-                    </div>
-                </div>
-
-                <div class="bg-white p-4 rounded-2xl border">
-                    <label class="text-[10px] font-black uppercase text-gray-400">Describe Your Custom Look</label>
-                    <textarea name="custom_description" placeholder="E.g. Wrap in gold paper with a large red ribbon..." class="w-full mt-2 bg-gray-50 p-3 rounded-xl outline-none text-sm border focus:border-pink-300 h-24"></textarea>
-                </div>
-            </div>
-
-            <div class="space-y-6">
-                <h2 class="text-xl font-black text-gray-800 uppercase">2. Checkout</h2>
-                <div class="bg-white rounded-3xl p-6 shadow-xl border border-pink-100 space-y-4">
-                    <input type="text" name="customer_name" placeholder="Your Full Name" required class="w-full bg-gray-50 rounded-xl p-4 outline-none border focus:border-pink-300">
-                    <input type="tel" id="cust_phone" name="phone_number" placeholder="MoMo Phone Number (Prompt will be sent here)" required class="w-full bg-gray-50 rounded-xl p-4 outline-none border border-pink-200 font-bold text-pink-600">
-
-                    <div class="bg-pink-600 text-white p-4 rounded-2xl text-center">
-                        <p class="text-[10px] font-bold uppercase opacity-70">Total to Pay:</p>
-                        <h3 class="text-2xl font-black" id="disp_price">Select a bouquet</h3>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <label class="cursor-pointer">
-                            <input type="radio" name="payment_method" value="MTN" required class="hidden peer">
-                            <div class="peer-checked:border-yellow-400 peer-checked:bg-yellow-50 border-2 p-3 rounded-xl text-center text-[10px] font-bold">MTN MOMO</div>
-                        </label>
-                        <label class="cursor-pointer">
-                            <input type="radio" name="payment_method" value="Airtel" required class="hidden peer">
-                            <div class="peer-checked:border-red-500 peer-checked:bg-red-50 border-2 p-3 rounded-xl text-center text-[10px] font-bold">AIRTEL MONEY</div>
-                        </label>
-                    </div>
-
-                    <input type="number" name="amount_paid" id="amt_paid" placeholder="Enter amount to pay now" required class="w-full bg-gray-50 rounded-xl p-4 outline-none border focus:border-green-400 font-black text-green-700">
-                    
-                    <input type="hidden" name="bouquet_type" id="hid_bouquet" required>
-                    <input type="hidden" name="total_price" id="hid_total" value="0">
-
-                    <textarea name="custom_note" placeholder="Note for the card (Happy Birthday, etc)" class="w-full bg-gray-50 rounded-xl p-4 outline-none border text-sm"></textarea>
-
-                    <button type="submit" class="w-full bg-pink-600 text-white font-black py-5 rounded-2xl shadow-xl hover:bg-pink-700 uppercase">Confirm & Request Payment</button>
-                </div>
-            </div>
-
-        </form>
-    </div>
-
-    <script>
-        function selectB(name, price, el) {
-            document.querySelectorAll('.bouquet-card').forEach(c => c.classList.remove('selected-card'));
-            el.classList.add('selected-card');
-            document.getElementById('hid_bouquet').value = name;
-            document.getElementById('hid_total').value = price;
-            document.getElementById('amt_paid').value = price; // Default pay full
-            document.getElementById('disp_price').innerText = 'UGX ' + price.toLocaleString() + '/-';
-        }
-    </script>
-</body>
-</html>

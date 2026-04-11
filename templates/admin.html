@@ -1,29 +1,46 @@
-<div class="container mx-auto p-6">
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-bold">Admin Dashboard</h1>
-        <a href="/export_orders" class="bg-green-600 text-white px-4 py-2 rounded">📥 Export to Excel</a>
-    </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Farouk's Florist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <nav class="bg-white shadow-sm border-b border-gray-200 p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold text-gray-800">Admin Dashboard</h1>
+            <a href="/export_orders" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center shadow transition">
+                <span class="mr-2 text-lg">📊</span> Download CSV Backup
+            </a>
+        </div>
+    </nav>
 
-    <table class="min-w-full bg-white border">
-        <thead class="bg-gray-100">
-            <tr>
-                <th class="p-3 border">ID</th>
-                <th class="p-3 border">Customer</th>
-                <th class="p-3 border">Items</th>
-                <th class="p-3 border">Price</th>
-                <th class="p-3 border">Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for order in orders %}
-            <tr>
-                <td class="p-3 border">{{ order['id'] }}</td>
-                <td class="p-3 border">{{ order['customer_name'] }}</td>
-                <td class="p-3 border">{{ order['items'] }}</td>
-                <td class="p-3 border">UGX {{ order['total_price'] }}</td>
-                <td class="p-3 border">{{ order['created_at'] }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+    <div class="container mx-auto p-6 mt-4">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <table class="min-w-full text-left">
+                <thead class="bg-gray-800 text-white uppercase text-xs">
+                    <tr>
+                        <th class="p-4">ID</th>
+                        <th class="p-4">Customer</th>
+                        <th class="p-4">Items Ordered</th>
+                        <th class="p-4">Price</th>
+                        <th class="p-4">Date/Time</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for order in orders %}
+                    <tr class="hover:bg-blue-50 transition">
+                        <td class="p-4 font-mono text-gray-500">#{{ order['id'] }}</td>
+                        <td class="p-4 font-semibold text-gray-800">{{ order['customer_name'] }}</td>
+                        <td class="p-4 text-gray-600">{{ order['items'] }}</td>
+                        <td class="p-4 text-green-600 font-bold">UGX {{ "{:,}".format(order['total_price']|int) }}</td>
+                        <td class="p-4 text-sm text-gray-400 italic">{{ order['created_at'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

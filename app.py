@@ -1,9 +1,15 @@
-import sqlite3
 import os
 from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, Response
+from supabase import create_client, Client
 
 app = Flask(__name__)
+
+# --- CLOUD DATABASE CONFIG ---
+# Replace these with your keys from Supabase Settings > API
+SUPABASE_URL = "YOUR_SUPABASE_URL_HERE"
+SUPABASE_KEY = "YOUR_SUPABASE_ANON_KEY_HERE"
+supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 # --- SECURITY ---
 def check_auth(username, password):
@@ -21,39 +27,6 @@ def requires_auth(f):
         return f(*args, **kwargs)
     return decorated
 
-# --- PERSISTENT DATABASE PATH ---
-# If /data exists (Render Disk), use it. Otherwise, use local directory.
-DB_FOLDER = '/data' if os.path.exists('/data') else '.'
-DB_PATH = os.path.join(DB_FOLDER, 'database.db')
-
-def get_db_connection():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-def init_db():
-    conn = get_db_connection()
-    conn.execute('''
-        CREATE TABLE IF NOT EXISTS orders (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            customer_name TEXT NOT NULL,
-            phone_number TEXT NOT NULL,
-            bouquet_type TEXT NOT NULL,
-            custom_description TEXT,
-            custom_note TEXT,
-            total_price INTEGER,
-            amount_paid INTEGER,
-            balance INTEGER,
-            payment_method TEXT,
-            status TEXT DEFAULT 'Order Received',
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    ''')
-    conn.commit()
-    conn.close()
-
-init_db()
-
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -66,41 +39,58 @@ def order():
     desc = request.form.get('custom_description')
     note = request.form.get('custom_note')
     method = request.form.get('payment_method')
-    
     total = int(request.form.get('total_price', 0))
     paid = int(request.form.get('amount_paid', 0))
     balance = total - paid
 
+    data = {
+        "customer_name": name,
+        "phone_number": phone,
+        "bouquet_type": bouquet,
+        "custom_description": desc,
+        "custom_note": note,
+        "total_price": total,
+        "amount_paid": paid,
+        "balance": balance,
+        "payment_method": method
+    }
+
     try:
-        conn = get_db_connection()
-        cursor = conn.cursor()
-        cursor.execute('''INSERT INTO orders 
-            (customer_name, phone_number, bouquet_type, custom_description, custom_note, total_price, amount_paid, balance, payment_method) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)''', (name, phone, bouquet, desc, note, total, paid, balance, method))
-        order_id = cursor.lastrowid
-        conn.commit()
-        conn.close()
+        # Save to Supabase Cloud
+        response = supabase.table("orders").insert(data).execute()
+        # Get the new ID assigned by the database
+        order_id = response.data[0]['id']
         
-        return render_template('index.html', receipt=True, order_id=order_id, paid=paid, balance=balance, bouquet=bouquet, c_name=name, c_phone=phone)
+        return render_template('index.html', 
+                             receipt=True, 
+                             order_id=order_id, 
+                             paid=paid, 
+                             balance=balance, 
+                             bouquet=bouquet, 
+                             c_name=name, 
+                             c_phone=phone)
     except Exception as e:
-        return f"Database Error: {e}"
+        return f"Cloud Database Error: {e}"
 
 @app.route('/track')
 def track():
     order_id = request.args.get('order_id')
     order = None
     if order_id:
-        conn = get_db_connection()
-        order = conn.execute('SELECT * FROM orders WHERE id = ?', (order_id,)).fetchone()
-        conn.close()
+        try:
+            response = supabase.table("orders").select("*").eq("id", order_id).execute()
+            if response.data:
+                order = response.data[0]
+        except:
+            pass
     return render_template('index.html', track_order=order, searched_id=order_id)
 
 @app.route('/admin')
 @requires_auth
 def admin():
-    conn = get_db_connection()
-    orders = conn.execute('SELECT * FROM orders ORDER BY id DESC').fetchall()
-    conn.close()
+    # Fetch all orders sorted by newest first
+    response = supabase.table("orders").select("*").order("id", desc=True).execute()
+    orders = response.data
     return render_template('admin.html', orders=orders)
 
 @app.route('/update_status/<int:order_id>/<string:status>', methods=['POST'])
@@ -108,10 +98,8 @@ def admin():
 def update_status(order_id, status):
     status_map = {'working': 'Working on it', 'delivering': 'On the way', 'done': 'Delivered ✅'}
     new_status = status_map.get(status, 'Order Received')
-    conn = get_db_connection()
-    conn.execute('UPDATE orders SET status = ? WHERE id = ?', (new_status, order_id))
-    conn.commit()
-    conn.close()
+    
+    supabase.table("orders").update({"status": new_status}).eq("id", order_id).execute()
     return redirect(url_for('admin'))
 
 if __name__ == "__main__":

@@ -10,10 +10,11 @@
             --vibrant-red: #ff0000; 
             --deep-rose: #b71c1c; 
             --nature-green: #2e7d32;
+            --mtn-yellow: #ffcc00;
+            --airtel-red: #ff0000;
         }
 
         body { 
-            /* Soft colorful background */
             background: linear-gradient(135deg, #fff5f5 0%, #f0fdf4 100%);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             min-height: 100vh;
@@ -28,7 +29,7 @@
             transform: translate(-50%, -50%) rotate(-30deg);
             font-size: 5vw;
             font-weight: 900;
-            color: rgba(0, 0, 0, 0.03); /* Very faint so it doesn't block text */
+            color: rgba(0, 0, 0, 0.03);
             white-space: nowrap;
             pointer-events: none;
             z-index: -1;
@@ -39,7 +40,6 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
 
-        /* Flower Cards Styling */
         .flower-card { 
             cursor: pointer; 
             border: 2px solid #ddd; 
@@ -62,7 +62,6 @@
             filter: saturate(1.4); 
         }
 
-        /* Colorful Section Headers */
         .section-title {
             color: var(--nature-green);
             font-weight: 700;
@@ -71,7 +70,6 @@
             margin-bottom: 20px;
         }
         
-        /* Star Rating */
         .rating { display: flex; flex-direction: row-reverse; justify-content: center; }
         .rating input { display: none; }
         .rating label { font-size: 35px; color: #ddd; cursor: pointer; }
@@ -91,8 +89,18 @@
             padding: 30px; 
             max-width: 500px; 
             margin: 20px auto;
-            position: relative;
         }
+
+        /* Contact Badge Styling */
+        .momo-badge {
+            font-size: 0.85rem;
+            padding: 8px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .bg-mtn { background-color: #fff9c4; border-left: 4px solid var(--mtn-yellow); color: #827717; }
+        .bg-airtel { background-color: #ffebee; border-left: 4px solid var(--airtel-red); color: #b71c1c; }
     </style>
 </head>
 <body>
@@ -156,17 +164,23 @@
         <div class="col-lg-4">
             <div class="card shadow border-0 p-4 sticky-top" style="top: 20px;">
                 <h5 class="fw-bold mb-3 text-success">Track Your Flowers</h5>
-                <form action="/track" method="GET" class="d-flex gap-2 mb-3">
+                <form action="/track" method="GET" class="d-flex gap-2 mb-4">
                     <input type="text" name="order_id" class="form-control" placeholder="ID #" value="{{ searched_id if searched_id }}">
                     <button type="submit" class="btn btn-dark">Find</button>
                 </form>
 
                 {% if track_order %}
-                <div class="p-3 bg-white border-start border-danger border-4 rounded shadow-sm">
+                <div class="p-3 bg-white border-start border-danger border-4 rounded shadow-sm mb-4">
                     <p class="mb-1 text-muted small">STATUS:</p>
                     <h5 class="text-danger fw-bold">{{ track_order.status }}</h5>
                 </div>
                 {% endif %}
+
+                <hr>
+                <h6 class="fw-bold mb-2">Inquiries & Payments:</h6>
+                <div class="momo-badge bg-mtn">🟡 MTN: 0789268324</div>
+                <div class="momo-badge bg-airtel">🔴 Airtel: 0757307541</div>
+                <p class="small text-muted mt-2 text-center">Farouk's Florist &copy; 2026</p>
             </div>
         </div>
     </div>
@@ -181,14 +195,20 @@
 
     {% else %}
     <div class="screenshot-receipt shadow-lg text-center">
-        <div class="mb-3"><span class="badge bg-success">ORDER VERIFIED ✅</span></div>
+        <div class="mb-2"><span class="badge bg-success">ORDER VERIFIED ✅</span></div>
         <h4 class="fw-bold text-danger">FAROUK'S FLORIST</h4>
-        <h2 class="fw-bold my-3">#{{ order_id }}</h2>
-        <div class="text-start bg-light p-3 rounded mb-4">
+        <h2 class="fw-bold my-2">#{{ order_id }}</h2>
+        <div class="text-start bg-light p-3 rounded mb-3">
             <p class="mb-1"><strong>Name:</strong> {{ c_name }}</p>
             <p class="mb-1"><strong>Item:</strong> {{ bouquet }}</p>
             <p class="mb-0 text-danger fw-bold">Balance: {{ balance }} UGX</p>
         </div>
+        
+        <div class="text-start mb-3" style="font-size: 0.8rem;">
+            <div class="momo-badge bg-mtn py-1 mb-1">MTM MoMo: 0789268324</div>
+            <div class="momo-badge bg-airtel py-1">Airtel Money: 0757307541</div>
+        </div>
+
         <div class="alert alert-warning py-1 small fw-bold">📸 SCREENSHOT THIS RECEIPT!</div>
         
         <hr>
